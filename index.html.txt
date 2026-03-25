@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Mini Kurabiye Fabrikası</title>
+    <style>
+        body {
+            text-align: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3e5ab; /* Varsayılan renk */
+            background-size: cover; /* Resmi tüm ekrana yay */
+            background-repeat: no-repeat;
+            background-position: center center;
+            transition: background-image 0.5s ease-in-out; /* Değişim efekti */
+        }
+        #cookie {
+            width: 200px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            margin-top: 50px; /* Üstten biraz boşluk */
+        }
+        #cookie:active { transform: scale(0.9); }
+        .stats { font-size: 24px; font-weight: bold; margin: 20px; color: #5d4037; background: rgba(255, 255, 255, 0.7); display: inline-block; padding: 10px; border-radius: 10px;}
+        .shop { margin-top: 30px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;}
+        .shop-item { background: rgba(255, 255, 255, 0.7); padding: 15px; border-radius: 10px; border: 1px solid #d7ccc8;}
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; background-color: #8d6e63; color: white; border: none; border-radius: 5px; }
+        button:disabled { background-color: #bdbdbd; cursor: not-allowed; }
+
+        /* Arka Plan Ayarları Bölümü */
+        #bg-settings {
+            margin-top: 50px;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        #bg-input {
+            padding: 8px;
+            margin-right: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stats">
+        Kurabiye: <span id="count">0</span><br>
+        Saniyede: <span id="cps">0</span>
+    </div>
+
+    <br>
+    <img id="cookie" src="https://pngimg.com/uploads/cookie/cookie_PNG13656.png" alt="Kurabiye">
+
+    <div class="shop">
+        <div class="shop-item">
+            <p>Oto Tıklayıcı (Fiyat: <span id="auto-price">15</span>)</p>
+            <button id="buy-auto">Satın Al (Saniyede +1)</button>
+        </div>
+        <div class="shop-item">
+            <p>Süper El (Fiyat: <span id="click-price">50</span>)</p>
+            <button id="buy-click">Satın Al (Tıklama +1)</button>
+        </div>
+    </div>
+
+    <div id="bg-settings">
+        <h3>Arka Planı Özelleştir</h3>
+        <p>Arka plan yapmak istediğiniz resmin URL'sini yapıştırın:</p>
+        <input type="text" id="bg-input" placeholder="https://resim-urli.com/resim.jpg">
+        <button id="apply-bg">Uygula</button>
+        <p style="font-size: 0.8em; color: #666; margin-top: 5px;">VEYA bir renk adı (ör: 'lightblue', 'red') yazın.</p>
+    </div>
+
+    <script>
+        let cookies = 0;
+        let autoClickers = 0;
+        let clickPower = 1;
+        let autoPrice = 15;
+        let clickPrice = 50;
+
+        const cookieImg = document.getElementById('cookie');
+        const countText = document.getElementById('count');
+        const cpsText = document.getElementById('cps');
+        const buyAutoBtn = document.getElementById('buy-auto');
+        const buyClickBtn = document.getElementById('buy-click');
+
+        // Arka plan ayarları için değişkenler
+        const bgInput = document.getElementById('bg-input');
+        const applyBgBtn = document.getElementById('apply-bg');
+
+        // Tıklama Fonksiyonu
+        cookieImg.onclick = () => {
+            cookies += clickPower;
+            updateUI();
+        };
+
+        // Oto Tıklayıcı Alımı
+        buyAutoBtn.onclick = () => {
+            if (cookies >= autoPrice) {
+                cookies -= autoPrice;
+                autoClickers++;
+                autoPrice = Math.round(autoPrice * 1.5); // Fiyat artışı
+                updateUI();
+            }
+        };
+
+        // Tıklama Gücü Alımı
+        buyClickBtn.onclick = () => {
+            if (cookies >= clickPrice) {
+                cookies -= clickPrice;
+                clickPower++;
+                clickPrice = Math.round(clickPrice * 2); // Fiyat artışı
+                updateUI();
+            }
+        };
+
+        // Arka Plan Değiştirme Fonksiyonu
+        applyBgBtn.onclick = () => {
+            const bgValue = bgInput.value.trim();
+
+            if (bgValue) {
+                // Eğer URL bir resim gibi görünüyorsa (jpg, png, gif, vb.)
+                if (bgValue.match(/\.(jpeg|jpg|gif|png)$/) != null || bgValue.startsWith('http')) {
+                   document.body.style.backgroundImage = `url('${bgValue}')`;
+                   document.body.style.backgroundColor = 'transparent'; // Resmi göstermek için varsayılan rengi temizle
+                } else {
+                    // Değilse, bir renk adı veya kodu olarak varsay
+                    document.body.style.backgroundImage = 'none'; // Resmi temizle
+                    document.body.style.backgroundColor = bgValue;
+                }
+            } else {
+                alert("Lütfen bir URL veya renk girin.");
+            }
+        };
+
+        // Her saniye kurabiye ekle
+        setInterval(() => {
+            cookies += autoClickers;
+            updateUI();
+        }, 1000);
+
+        function updateUI() {
+            countText.innerText = Math.floor(cookies);
+            cpsText.innerText = autoClickers;
+            document.getElementById('auto-price').innerText = autoPrice;
+            document.getElementById('click-price').innerText = clickPrice;
+            
+            buyAutoBtn.disabled = cookies < autoPrice;
+            buyClickBtn.disabled = cookies < clickPrice;
+        }
+
+        // Sayfa yüklendiğinde butonları devre dışı bırak/etkinleştir
+        updateUI();
+
+    </script>
+</body>
+</html>
